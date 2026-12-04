@@ -1,17 +1,26 @@
 import { HttpError } from 'http-errors';
 
 export const errorHandler = (err, req, res, next) => {
-  console.error('Error Middleware', err);
-
-  if (err instanceof HttpError) {
-    return req.status(err.status).json({ message: err.message || err.name });
+  if (res.headersSent) {
+    return next(err);
   }
 
   const isProd = process.env.NODE_ENV === 'production';
 
-  res.status(500).json({
-    message: isProd
+  const status = err instanceof HttpError ? err.status : 500;
+
+  req.log?.error(
+    {
+      status,
+      errorName: err.name,
+    },
+    'Request processing failed',
+  );
+
+  const message =
+    status >= 500 && isProd
       ? 'Something went wrong. Please try again later.'
-      : err.message,
-  });
+      : err.message || 'Something went wrong.';
+
+  return res.status(status).json({ message });
 };
