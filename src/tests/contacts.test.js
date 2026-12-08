@@ -30,22 +30,34 @@ afterAll(async () => {
 
 describe('POST /contacts', () => {
   test('should create a contact request', async () => {
-    const response = await request(app).post('/contacts').send({
+    const payload = {
       firstName: 'Max',
       lastName: 'Muster',
       email: 'max@example.com',
-      message: 'Ich möchte mehr über das Training erfahren.',
+      message: 'Ich möchte mehr Informationen erhalten.',
       requestType: 'contact',
       planId: null,
-    });
+    };
+
+    const response = await request(app).post('/contacts').send(payload);
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('_id');
-    expect(response.body.firstName).toBe('Max');
-    expect(response.body.lastName).toBe('Muster');
-    expect(response.body.email).toBe('max@example.com');
-    expect(response.body.requestType).toBe('contact');
-    expect(response.body.planId).toBeNull();
+
+    expect(response.body).toEqual({
+      success: true,
+    });
+
+    const contact = await Contact.findOne({
+      email: payload.email,
+    });
+
+    expect(contact).not.toBeNull();
+    expect(contact.firstName).toBe(payload.firstName);
+    expect(contact.lastName).toBe(payload.lastName);
+    expect(contact.email).toBe(payload.email);
+    expect(contact.message).toBe(payload.message);
+    expect(contact.requestType).toBe('contact');
+    expect(contact.planId).toBeNull();
 
     const contactsCount = await Contact.countDocuments();
 
@@ -53,19 +65,34 @@ describe('POST /contacts', () => {
   });
 
   test('should create a trial request', async () => {
-    const response = await request(app).post('/contacts').send({
+    const payload = {
       firstName: 'Anna',
       lastName: 'Keller',
       email: 'anna@example.com',
       message: 'Ich möchte ein Probetraining buchen.',
       requestType: 'trial',
       planId: null,
-    });
+    };
+
+    const response = await request(app).post('/contacts').send(payload);
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('_id');
-    expect(response.body.requestType).toBe('trial');
-    expect(response.body.planId).toBeNull();
+
+    expect(response.body).toEqual({
+      success: true,
+    });
+
+    const contact = await Contact.findOne({
+      email: payload.email,
+    });
+
+    expect(contact).not.toBeNull();
+    expect(contact.firstName).toBe(payload.firstName);
+    expect(contact.lastName).toBe(payload.lastName);
+    expect(contact.email).toBe(payload.email);
+    expect(contact.message).toBe(payload.message);
+    expect(contact.requestType).toBe('trial');
+    expect(contact.planId).toBeNull();
 
     const contactsCount = await Contact.countDocuments();
 
@@ -73,19 +100,34 @@ describe('POST /contacts', () => {
   });
 
   test('should create a membership request', async () => {
-    const response = await request(app).post('/contacts').send({
+    const payload = {
       firstName: 'Lukas',
       lastName: 'Meier',
       email: 'lukas@example.com',
       message: 'Ich möchte Mitglied werden.',
       requestType: 'membership',
       planId: 'adults',
-    });
+    };
+
+    const response = await request(app).post('/contacts').send(payload);
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('_id');
-    expect(response.body.requestType).toBe('membership');
-    expect(response.body.planId).toBe('adults');
+
+    expect(response.body).toEqual({
+      success: true,
+    });
+
+    const contact = await Contact.findOne({
+      email: payload.email,
+    });
+
+    expect(contact).not.toBeNull();
+    expect(contact.firstName).toBe(payload.firstName);
+    expect(contact.lastName).toBe(payload.lastName);
+    expect(contact.email).toBe(payload.email);
+    expect(contact.message).toBe(payload.message);
+    expect(contact.requestType).toBe('membership');
+    expect(contact.planId).toBe('adults');
 
     const contactsCount = await Contact.countDocuments();
 
@@ -104,6 +146,14 @@ describe('POST /contacts', () => {
 
     expect(response.status).toBe(400);
 
+    expect(response.body).toMatchObject({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Validation failed',
+    });
+
+    expect(response.body.validation?.body?.keys).toContain('planId');
+
     const contactsCount = await Contact.countDocuments();
 
     expect(contactsCount).toBe(0);
@@ -120,6 +170,14 @@ describe('POST /contacts', () => {
     });
 
     expect(response.status).toBe(400);
+
+    expect(response.body).toMatchObject({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Validation failed',
+    });
+
+    expect(response.body.validation?.body?.keys).toContain('email');
 
     const contactsCount = await Contact.countDocuments();
 

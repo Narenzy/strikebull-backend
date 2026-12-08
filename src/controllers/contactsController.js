@@ -39,7 +39,7 @@ export const createContact = async (req, res) => {
     );
   }
 
-  res.status(201).json(contact);
+  res.status(201).json({ success: true });
 };
 
 export const deleteContact = async (req, res) => {
@@ -50,7 +50,7 @@ export const deleteContact = async (req, res) => {
     throw createHttpError(404, 'Contact was not found!');
   }
 
-  res.status(201).json(contact);
+  res.status(201).json({ success: true });
 };
 
 export const updateContact = async (req, res) => {
@@ -64,5 +64,5 @@ export const updateContact = async (req, res) => {
     throw createHttpError(404, 'Contact was not found!');
   }
 
-  res.status(200).json(contact);
+  res.status(200).json({ success: true });
 };
